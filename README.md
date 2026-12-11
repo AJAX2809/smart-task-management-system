@@ -75,13 +75,30 @@ smart-task-management-system/
 ### Prerequisites
 
 - Java 17+
-- Maven 3.9+
+- Maven 3.9+ to run the backend from source (available as `mvn` on `PATH`)
 - MongoDB running on `localhost:27017`
 - Node.js 18+
+
+The Windows backend script can run the packaged JAR without Maven when the JAR is present; Maven is required to compile source changes.
 
 ---
 
 ### 1. Start MongoDB
+
+On Windows, start the installed MongoDB service from PowerShell:
+
+```powershell
+Start-Service MongoDB
+```
+
+Or start a local MongoDB process (create the data directory once):
+
+```powershell
+New-Item -ItemType Directory -Force C:\data\db
+mongod --dbpath C:\data\db
+```
+
+On macOS/Linux:
 
 ```bash
 mongod --dbpath /data/db
@@ -93,6 +110,14 @@ docker run -d -p 27017:27017 --name mongo mongo:7
 
 ### 2. Run the Backend
 
+On Windows, from the project root:
+
+```powershell
+.\scripts\run-backend.ps1
+```
+
+Or run it manually:
+
 ```bash
 cd backend
 mvn spring-boot:run
@@ -101,15 +126,34 @@ mvn spring-boot:run
 The API will be available at `http://localhost:8080`
 
 **Optional:** Set your OpenAI API key for real AI responses:
+
+PowerShell:
+
+```powershell
+$env:OPENAI_API_KEY = "your-api-key"
+```
+
+macOS/Linux:
+
 ```bash
 export OPENAI_API_KEY=sk-...
-# Then in application.properties:
-# app.ai.enabled=true
 ```
+
+To enable real AI responses, also set `app.ai.enabled=true` in `backend/src/main/resources/application.properties`. Mock responses remain enabled by default.
+
+To use a non-default MongoDB connection, set `MONGODB_URI` before starting the backend. Include the database name in the URI, for example `mongodb://localhost:27017/your_database`. The default is `mongodb://localhost:27017/smart_task_management_db`.
 
 ---
 
 ### 3. Run the Frontend
+
+On Windows, from the project root (the script installs locked dependencies on first run):
+
+```powershell
+.\scripts\run-frontend.ps1
+```
+
+Or run it manually:
 
 ```bash
 cd frontend
@@ -190,7 +234,7 @@ Labels:
 
 ## Environment Variables
 
-Copy `.env.example` for optional overrides. Backend defaults are in `backend/src/main/resources/application.properties`.
+Set these variables in the environment where the backend process is started. Backend defaults are in `backend/src/main/resources/application.properties`.
 
 | Variable          | Default               | Description                |
 |-------------------|-----------------------|----------------------------|
